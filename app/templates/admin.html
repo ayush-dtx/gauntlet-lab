@@ -1,0 +1,38 @@
+{% extends "_base.html" %}
+{% block title %}Allow-list · Northwind Ops{% endblock %}
+{% block shellclass %}wide{% endblock %}
+{% block body %}
+{#
+  A lab control, not part of the app under test — deliberately unauthenticated so
+  the allow-list step in the walkthrough takes ten seconds and no restart.
+#}
+<div class="card">
+  <h1>Human-verification allow-list</h1>
+  <p class="sub">Addresses and CIDRs listed here skip the challenge on the sign-in page.
+    Gate mode is currently <code>{{ captcha_mode }}</code>.</p>
+
+  {% if saved %}
+  <div style="background:#e8f3ea; color:#1c6b33; border:1px solid #bfe0c8; border-radius:7px; padding:10px 12px; margin:0 0 18px; font-size:14px;">
+    Allow-list saved. It applies to the next request — no restart needed.
+  </div>
+  {% endif %}
+
+  <p style="font-size:14px; color:var(--muted);">
+    You are reaching this page from <code>{{ your_ip }}</code>{% if trust_proxy %}
+    (read from a forwarded header — the lab is in tunnel mode, so this is the
+    public address of whoever is in front, not a container){% else %}
+    (the socket peer){% endif %}.
+  </p>
+
+  <form method="post" action="/admin/allowlist">
+    <div class="field">
+      <label for="ips">One entry per line</label>
+      <textarea id="ips" name="ips" rows="6" spellcheck="false"
+        placeholder="172.19.0.5&#10;172.19.0.6">{{ entries }}</textarea>
+    </div>
+    <button type="submit">Save allow-list</button>
+  </form>
+</div>
+
+<p class="foot"><a href="/login">Sign-in page</a> · <a href="/mailbox">Mailbox</a></p>
+{% endblock %}

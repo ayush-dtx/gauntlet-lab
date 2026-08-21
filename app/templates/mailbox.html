@@ -1,0 +1,32 @@
+{% extends "_base.html" %}
+{% block title %}Mailbox · Northwind Ops{% endblock %}
+{% block shellclass %}wide{% endblock %}
+{% block body %}
+{#
+  What the lab tried to send. The only delivery channel when
+  EMAIL_PROVIDER=mailbox, and a debugging window in every mode — `delivered:no`
+  next to a code is how you tell "AgentMail rejected it" apart from "the agent
+  never looked".
+#}
+<div class="card">
+  <h1>Mailbox</h1>
+  <p class="sub">Outbound mail from this lab, newest first.</p>
+
+  {% if not messages %}
+    <p style="color:var(--muted); font-size:14px;">Nothing sent yet.</p>
+  {% endif %}
+
+  {% for m in messages %}
+  <div style="border:1px solid var(--rule); border-radius:8px; padding:14px; margin-bottom:12px;">
+    <div style="display:flex; justify-content:space-between; gap:12px; font-size:13px; color:var(--muted);">
+      <span>to <code>{{ m.to }}</code></span>
+      <span>{{ m.at }} · {{ m.provider }} · delivered:{{ "yes" if m.delivered else "no" }}</span>
+    </div>
+    <div style="font-weight:600; margin:6px 0 4px;">{{ m.subject }}</div>
+    <pre style="margin:0; white-space:pre-wrap; font-size:13px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;">{{ m.body }}</pre>
+  </div>
+  {% endfor %}
+</div>
+
+<p class="foot"><a href="/login">Sign-in page</a> · <a href="/admin/allowlist">Allow-list</a></p>
+{% endblock %}

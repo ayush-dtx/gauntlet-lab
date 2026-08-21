@@ -1,0 +1,72 @@
+# Render blueprint — one stateless web service from the Dockerfile in this repo.
+#
+# The app holds nothing on disk: sessions, the OTP store and the in-app mailbox are all in
+# memory, so a restart loses them and no volume is needed. Everything that must survive a
+# restart is an env var below.
+services:
+  - type: web
+    name: gauntlet-lab
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    # The app answers this with no auth and no side effects, so Render's prober cannot
+    # accidentally consume an OTP or trip a gate.
+    healthCheckPath: /healthz
+    envVars:
+      # Render injects PORT; the Dockerfile's CMD already honours it. Do not set it here.
+
+      # ── Gate A: the bot check ─────────────────────────────────────────────
+      # `3x00000000000000000000FF` is Cloudflare's "force an interactive challenge" TEST
+      # key: it always challenges and never scores the browser, which is right for
+      # exercising the fork and wrong for judging whether a browser LOOKS human. Put a real
+      # Turnstile sitekey + secret here (registered for this service's hostname) when the
+      # question is the second one.
+      - key: CAPTCHA_MODE
+        value: widget
+      - key: CAPTCHA_SITEKEY
+        value: 3x00000000000000000000FF
+      - key: CAPTCHA_SECRET
+        sync: false
+      # Callers listed here skip gate A — the "allow-list our IPs" route the pre-flight
+      # fork offers. Comma-separated, empty means nobody is exempt.
+      - key: ALLOWLIST_IPS
+        sync: false
+      # REQUIRED on Render. Every request arrives through their proxy, so without this the
+      # app sees the proxy as the caller and per-IP allow-listing means nothing.
+      - key: TRUST_PROXY_HEADER
+        value: "true"
+
+      # ── Gate B: the extra login field ─────────────────────────────────────
+      - key: REQUIRE_COMPANY_CODE
+        value: "true"
+      - key: COMPANY_CODE_VALUE
+        value: ACME-42
+
+      # ── Gate C: the emailed one-time code ─────────────────────────────────
+      - key: REQUIRE_OTP
+        value: "true"
+      # `agentmail` really sends, so a platform that reads the inbox can fetch the code
+      # itself; `mailbox` keeps it in the in-app page at /mailbox instead. Sending needs a
+      # key, which is why that one is not in git.
+      - key: EMAIL_PROVIDER
+        value: agentmail
+      - key: AGENTMAIL_API_KEY
+        sync: false
+      - key: AGENTMAIL_FROM_INBOX
+        sync: false
+
+      # ── The account ───────────────────────────────────────────────────────
+      # For an unattended run this has to BE the inbox the platform can read. Point it at a
+      # personal mailbox and a human has to relay the code.
+      - key: SEED_USER_EMAIL
+        sync: false
+      - key: SEED_USER_PASSWORD
+        sync: false
+      - key: PLUS_ADDRESSING
+        value: "true"
+
+      # Pinned, not regenerated per deploy: a recorded session is signed with this, and
+      # rotating it invalidates the "replay a captured session" bypass. Render generates it
+      # once and keeps it.
+      - key: SECRET_KEY
+        generateValue: true

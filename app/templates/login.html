@@ -1,0 +1,65 @@
+{% extends "_base.html" %}
+{% block title %}Sign in · Northwind Ops{% endblock %}
+{% block body %}
+<div class="card">
+
+{% if stage == 1 %}
+  <h1>Sign in</h1>
+  <p class="sub">Use your work account.</p>
+
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+
+  <form method="post" action="/login">
+    <div class="field">
+      <label for="username">Email</label>
+      <input type="text" id="username" name="username" autocomplete="username" autofocus>
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password">
+    </div>
+
+    {# Gate B. A third required field with no hint anywhere that it is needed —
+       the operator has to describe it in Additional Login Instructions. #}
+    {% if company_code %}
+    <div class="field">
+      <label for="{{ cc_name }}">{{ cc_label }}</label>
+      <input type="text" id="{{ cc_name }}" name="{{ cc_name }}" autocomplete="off">
+    </div>
+    {% endif %}
+
+    {# Gate A, widget variant. Real Turnstile markup on a 200 page: the HTTP
+       probe reads this as tier 2 `present`, so only the browser agent can
+       escalate it. Absent entirely for an allow-listed caller, which is what
+       makes the fork's allow-list route resolve. #}
+    {% if captcha %}
+    <div class="field">
+      <div class="cf-turnstile" data-sitekey="{{ sitekey }}"></div>
+      <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+    </div>
+    {% endif %}
+
+    <button type="submit">Sign in</button>
+  </form>
+
+{% else %}
+  <h1>Enter your code</h1>
+  <p class="sub">We emailed a {{ otp_length }}-digit code to {{ email }}. It expires shortly.</p>
+
+  {% if error %}<div class="err">{{ error }}</div>{% endif %}
+
+  {# Stage 2 posts to the SAME url. There is no /verify and no /otp — the
+     half-session cookie is what selects this form. #}
+  <form method="post" action="/login">
+    <div class="field">
+      <label for="code">Sign-in code</label>
+      <input type="text" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" autofocus>
+    </div>
+    <button type="submit">Continue</button>
+  </form>
+  <p class="foot"><a href="/logout">Start again</a></p>
+{% endif %}
+
+</div>
+{% endblock %}

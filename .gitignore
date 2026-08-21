@@ -1,0 +1,5 @@
+# Real values live here and must never be committed — the AgentMail key sends real email.
+.env
+__pycache__/
+*.py[cod]
+.venv/

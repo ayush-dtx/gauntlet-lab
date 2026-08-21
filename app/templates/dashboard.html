@@ -1,0 +1,44 @@
+{% extends "_base.html" %}
+{% block title %}Dashboard · Northwind Ops{% endblock %}
+{% block shellclass %}wide{% endblock %}
+{% block body %}
+{#
+  The signed-in surface, rendered at `/` — not a redirect to /dashboard, so the
+  target url and the post-login url are the same address.
+
+  The wording is chosen for the login agent's success heuristics as much as for a
+  human: "Signed in as", a visible Log out control, and no password field
+  anywhere on the page. That trio is what a check reads as "we are through".
+#}
+<div class="card">
+  <h1>Dashboard</h1>
+  <p class="sub">Signed in as {{ email }}</p>
+
+  <div style="display:grid; gap:12px; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); margin:22px 0 26px;">
+    <div style="border:1px solid var(--rule); border-radius:8px; padding:14px;">
+      <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em;">Open tickets</div>
+      <div style="font-size:26px; font-weight:650; margin-top:4px;">14</div>
+    </div>
+    <div style="border:1px solid var(--rule); border-radius:8px; padding:14px;">
+      <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em;">Shipments today</div>
+      <div style="font-size:26px; font-weight:650; margin-top:4px;">327</div>
+    </div>
+    <div style="border:1px solid var(--rule); border-radius:8px; padding:14px;">
+      <div style="font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em;">Warehouses</div>
+      <div style="font-size:26px; font-weight:650; margin-top:4px;">6</div>
+    </div>
+  </div>
+
+  <p style="color:var(--muted); font-size:14px;">
+    Welcome back, {{ name }}. Nothing needs your attention right now.
+  </p>
+
+  <form method="get" action="/logout" style="margin-top:20px;">
+    <button type="submit">Log out</button>
+  </form>
+</div>
+
+<p class="foot">
+  <a href="/admin/allowlist">Allow-list</a> · <a href="/mailbox">Mailbox</a>
+</p>
+{% endblock %}

@@ -1,0 +1,23 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Dashboard</title></head>
+<body style="font-family:system-ui;max-width:680px;margin:2rem auto;line-height:1.5">
+<h1>Dashboard</h1>
+<p>Signed in as <code>{{ user.email }}</code> ({{ user.name }}) &mdash;
+   <form action="/logout" method="post" style="display:inline"><button>Log out</button></form>
+</p>
+
+<h2>OAuth API token</h2>
+<p>Mint an access token (valid <b>{{ ttl_min }} min</b>) plus a refresh token.</p>
+<form action="/dashboard/token" method="post"><button>Generate token</button></form>
+
+{% if tokens %}
+<div style="border:1px solid #ccd;border-radius:8px;padding:.8rem 1rem;margin-top:1rem">
+  <div><b>access_token</b> (expires in {{ tokens.expires_in }}s):</div>
+  <pre style="white-space:pre-wrap;background:#f7f7fb;padding:.5rem;border-radius:6px">{{ tokens.access_token }}</pre>
+  <div><b>refresh_token</b>:</div>
+  <pre style="white-space:pre-wrap;background:#f7f7fb;padding:.5rem;border-radius:6px">{{ tokens.refresh_token }}</pre>
+  <p style="color:#556">Use it: <code>curl -H "Authorization: Bearer &lt;access_token&gt;" /api/me</code><br>
+     Refresh: <code>curl -d "grant_type=refresh_token&amp;refresh_token=&lt;refresh_token&gt;" /oauth/token</code></p>
+</div>
+{% endif %}
+</body></html>

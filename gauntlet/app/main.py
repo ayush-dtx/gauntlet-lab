@@ -79,7 +79,10 @@ def _stage1_context(request: Request, *, error: str = "") -> dict:
         "error": error,
         "captcha": _captcha_required(request) and config.captcha_widget(),
         "sitekey": config.CAPTCHA_SITEKEY,
-        "company_code": config.REQUIRE_COMPANY_CODE,
+        # On screen whenever the mode is not off — including "optional", where blank is
+        # accepted. Enforcement is a separate question, answered at submit.
+        "company_code": config.SHOW_COMPANY_CODE,
+        "cc_required": config.REQUIRE_COMPANY_CODE,
         "cc_label": config.COMPANY_CODE_LABEL,
         "cc_name": config.COMPANY_CODE_NAME,
     }
@@ -213,7 +216,9 @@ def login_submit(
                 status_code=401,
             )
 
-    if config.REQUIRE_COMPANY_CODE:
+    # Optional means blank passes; anything typed still has to be right, or the field
+    # would be decoration and a wrong value would sail through.
+    if config.REQUIRE_COMPANY_CODE or (config.SHOW_COMPANY_CODE and company_code.strip()):
         if company_code.strip() != config.COMPANY_CODE_VALUE:
             return templates.TemplateResponse(
                 request,

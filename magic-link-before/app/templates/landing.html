@@ -1,0 +1,34 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>magic_link_before_lab</title></head>
+<body style="font-family:system-ui;max-width:680px;margin:2rem auto;line-height:1.5">
+<h1>magic_link_before_lab</h1>
+<p>Email-verification gate (one-time code <em>or</em> magic link) &rarr; password login &rarr; OAuth token service.</p>
+{% if user %}
+  <p>Signed in as <code>{{ user.email }}</code> &mdash;
+     <a href="/dashboard">dashboard</a> &middot;
+     <form action="/logout" method="post" style="display:inline"><button>Log out</button></form>
+  </p>
+{% else %}
+  <p><a href="/verify"><b>Sign in with email &rarr;</b></a></p>
+{% endif %}
+
+<h2>How it works</h2>
+<ol>
+  <li>Enter your email at <a href="/verify">/verify</a>.</li>
+  <li>Open the <a href="/mailbox">mailbox</a> to read the emailed code / magic link.</li>
+  <li>Enter the OTP, or click the magic link, to clear the email gate.</li>
+  <li>Sign in with your password at <a href="/login">/login</a>.</li>
+  <li>Mint an OAuth access + refresh token from the dashboard or <code>POST /oauth/token</code>.</li>
+</ol>
+
+<h2>API</h2>
+<ul>
+  <li><code>POST /api/auth/email/request</code> &mdash; email a code (form: <code>email</code>)</li>
+  <li><code>POST /api/auth/email/verify</code> &mdash; verify (form: <code>email</code>, <code>otp</code>)</li>
+  <li><code>GET  /verify/link?token=</code> &mdash; magic-link verification</li>
+  <li><code>GET  /api/mailbox/latest?email=</code> &mdash; latest message for an inbox</li>
+  <li><code>POST /oauth/token</code> &mdash; <code>grant_type=password|refresh_token</code></li>
+  <li><code>GET  /api/me</code> &mdash; Bearer-protected profile</li>
+  <li><a href="/.well-known/labs.json">/.well-known/labs.json</a> &mdash; fault-flag self-disclosure</li>
+</ul>
+</body></html>

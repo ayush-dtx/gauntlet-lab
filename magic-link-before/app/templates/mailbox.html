@@ -1,0 +1,21 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Mailbox</title></head>
+<body style="font-family:system-ui;max-width:680px;margin:2rem auto;line-height:1.5">
+<h1>Mailbox <small style="font-weight:normal">(self-contained dev inbox)</small></h1>
+<p><a href="/verify">&larr; back to sign-in</a>{% if filter_email %} &middot; showing <code>{{ filter_email }}</code> &middot; <a href="/mailbox">show all</a>{% endif %}</p>
+
+{% set empty = true %}
+{% for email, msgs in inbox.items() %}
+  {% for m in msgs %}
+    {% set empty = false %}
+    <div style="border:1px solid #ccd;border-radius:8px;padding:.8rem 1rem;margin:1rem 0">
+      <div style="color:#556"><b>To:</b> <code>{{ email }}</code></div>
+      <div style="color:#556"><b>Subject:</b> {{ m.subject }}</div>
+      <pre style="white-space:pre-wrap;background:#f7f7fb;padding:.6rem;border-radius:6px">{{ m.body }}</pre>
+      {% if m.otp %}<div><b>Code:</b> <code style="font-size:1.2rem">{{ m.otp }}</code></div>{% endif %}
+      {% if m.link %}<div><b>Magic link:</b> <a href="{{ m.link }}">{{ m.link }}</a></div>{% endif %}
+    </div>
+  {% endfor %}
+{% endfor %}
+{% if empty %}<p><em>No messages yet.</em> Request a code at <a href="/verify">/verify</a>.</p>{% endif %}
+</body></html>

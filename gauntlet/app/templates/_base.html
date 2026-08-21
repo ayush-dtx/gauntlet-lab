@@ -35,6 +35,10 @@
   h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: -0.01em; }
   .sub { color: var(--muted); margin: 0 0 22px; font-size: 14px; }
   label { display: block; font-size: 13px; font-weight: 600; margin: 0 0 6px; }
+  /* An optional field says so, the way a real form would — the point of that
+     variant is that blank is accepted, and a field with no marking reads as
+     required. */
+  label .hint { font-weight: 400; color: #6b7280; }
   input[type=text], input[type=password], textarea {
     width: 100%; padding: 10px 12px; font-size: 15px; font-family: inherit;
     border: 1px solid var(--rule); border-radius: 7px; background: #fff; color: var(--ink);

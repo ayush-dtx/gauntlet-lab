@@ -97,7 +97,22 @@ SESSION_SKIPS_CAPTCHA = _bool("SESSION_SKIPS_CAPTCHA", True)
 # ============================================================================
 # Gate B — the extra login field (ER-2412)
 # ============================================================================
-REQUIRE_COMPANY_CODE = _bool("REQUIRE_COMPANY_CODE", True)
+#: off | optional | required.
+#:
+#: A boolean could not say "the field is there and blank is accepted", which is the case
+#: that catches a tool out most quietly: it renders, so an agent feels obliged to fill it,
+#: and filling it wrongly fails a login that would have succeeded left empty. `off` hides
+#: the field entirely; `required` rejects anything but the right value.
+#:
+#: Defaults from the older REQUIRE_COMPANY_CODE so an existing deployment keeps its
+#: behaviour without being edited.
+COMPANY_CODE_MODE = _str(
+    "COMPANY_CODE_MODE",
+    "required" if _bool("REQUIRE_COMPANY_CODE", True) else "off",
+).strip().lower()
+#: Kept as the single source for "is the field on screen at all".
+SHOW_COMPANY_CODE = COMPANY_CODE_MODE in ("optional", "required")
+REQUIRE_COMPANY_CODE = COMPANY_CODE_MODE == "required"
 COMPANY_CODE_LABEL = _str("COMPANY_CODE_LABEL", "Company code")
 COMPANY_CODE_NAME = _str("COMPANY_CODE_NAME", "company_code")
 COMPANY_CODE_VALUE = _str("COMPANY_CODE_VALUE", "ACME-42")
@@ -198,6 +213,7 @@ def labs_flags():
         "gates": {
             "A_captcha": {"mode": CAPTCHA_MODE, "sitekey": CAPTCHA_SITEKEY},
             "B_company_code": {
+                "mode": COMPANY_CODE_MODE,
                 "required": REQUIRE_COMPANY_CODE,
                 "field": COMPANY_CODE_NAME,
                 "label": COMPANY_CODE_LABEL,

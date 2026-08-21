@@ -24,7 +24,7 @@
        the operator has to describe it in Additional Login Instructions. #}
     {% if company_code %}
     <div class="field">
-      <label for="{{ cc_name }}">{{ cc_label }}</label>
+      <label for="{{ cc_name }}">{{ cc_label }}{% if not cc_required %} <span class="hint">(optional)</span>{% endif %}</label>
       <input type="text" id="{{ cc_name }}" name="{{ cc_name }}" autocomplete="off">
     </div>
     {% endif %}

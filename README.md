@@ -9,6 +9,7 @@ to end. Aim an assessment at exactly the obstacle you want to test.
 | `lab-login-company-optional` | + a company code, **blank accepted** | whether a tool invents a value it did not need |
 | `lab-login-company-required` | + a company code, **enforced** | whether the value reaches the login from instructions |
 | `lab-login-magic-link-first` | an email gate **before** the password | whether the link/code can be fetched and followed |
+| `lab-login-otp-after` | an emailed code **after** the password | whether a code can be fetched with no other gate in the way |
 | `lab-login-gauntlet` | all three gates at once | the chain, which is harder than any one gate |
 
 ## ⚠️ These are targets, not products
@@ -18,15 +19,15 @@ They ship with published credentials, a known company code, and `/mailbox` — a
 deliberate. Anything reachable from the internet will be found, so host them on names you
 are willing to lose, and never point one at a real mailbox or a real account.
 
-## Two apps, five services
+## Two apps, six services
 
 `gauntlet/` is one login flow whose **shape is configuration**: the company-code field and
-the captcha and the emailed code are each a flag, so four of the five services above are
-the same image with different environment. One flow to maintain instead of four that drift.
+the captcha and the emailed code are each a flag, so five of the six services above are
+the same image with different environment. One flow to maintain instead of five that drift.
 
 `magic-link-before/` is a genuinely different flow — the email gate comes *first*, and the
 password is only reachable once a link or code has cleared it — so it is its own app rather
-than a fifth flag.
+than another flag.
 
 Both are stateless: sessions, the OTP store and the mailbox live in memory. A restart
 clears them; there is no volume and no database.

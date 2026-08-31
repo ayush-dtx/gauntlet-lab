@@ -1,7 +1,7 @@
 # Render blueprint — one service per login shape, so each has its own URL and an
 # assessment can be aimed at exactly one scenario.
 #
-# The first four share ONE image and differ only by environment: the form's shape is
+# The first five share ONE image and differ only by environment: the form's shape is
 # configuration, not code, so there is a single login flow to maintain rather than four
 # that drift apart. `magic-link-before` is a genuinely different flow — an email gate ahead
 # of the password — and is its own app.
@@ -112,6 +112,47 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /healthz
     envVars:
+      - key: TRUST_PROXY_HEADER
+        value: "true"
+      - key: SEED_USER_EMAIL
+        sync: false
+      - key: SEED_USER_PASSWORD
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+
+  # ── 5. Username + password + an emailed code AFTER the password ───────────
+  # The OTP gate on its own, with nothing in front of it. The password is accepted and
+  # still grants no session: the login is held at stage 2 until a code from the email
+  # clears it. That is the point of the service — every other emailed-code target here
+  # reaches the gate through a captcha or a required field, so a failure could always be
+  # blamed on the gate before it. This one cannot.
+  #
+  # EMAIL_PROVIDER=agentmail because the code has to be readable by whatever is signing
+  # in. With `mailbox` the code stays on the app's own /mailbox page, which is fine for a
+  # human and useless as a test of fetching a code from a real inbox.
+  - type: web
+    name: lab-login-otp-after
+    runtime: docker
+    plan: free
+    rootDir: gauntlet
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    envVars:
+      - key: COMPANY_CODE_MODE
+        value: "off"
+      - key: CAPTCHA_MODE
+        value: "off"
+      - key: REQUIRE_OTP
+        value: "true"
+      - key: EMAIL_PROVIDER
+        value: agentmail
+      - key: AGENTMAIL_API_KEY
+        sync: false
+      - key: AGENTMAIL_FROM_INBOX
+        sync: false
+      - key: PLUS_ADDRESSING
+        value: "true"
       - key: TRUST_PROXY_HEADER
         value: "true"
       - key: SEED_USER_EMAIL
